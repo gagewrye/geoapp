@@ -1,6 +1,24 @@
 # Geoplatform
 
-Label a local GeoTIFF in your browser. Paint class labels on it with a brush, seed them from an existing class raster, then export them as a label GeoTIFF. Your files and labels never leave your device: the app fetches only its own static files.
+[![ci](https://github.com/gagewrye/geoapp/actions/workflows/ci.yml/badge.svg)](https://github.com/gagewrye/geoapp/actions/workflows/ci.yml)
+
+Label a local GeoTIFF in your browser. Paint class labels on it with a brush, outline regions with a segmentation model that runs on your own GPU, seed labels from an existing class raster, then export them as a label GeoTIFF. Your files and labels never leave your device: the app fetches only its own static files.
+
+![The app with a 0.3 m aerial image of Melbourne open and six land-cover classes overlaid](docs/images/overview.jpg)
+
+## What it does
+- **No server, no upload.** A static site: rasters are read tile by tile from your disk, so large mosaics open without loading whole.
+- **Smart select.** SAM 2.1 runs in the browser on WebGPU: click a roof, field or tree crown to preview its mask, click again to add to it.
+- **Brush, erase, fill and polygon**, with one undo history and a key for every tool.
+- **Seed, correct, export.** Import a model's class raster, fix it by hand, and export a GeoTIFF on the imagery grid with its class table.
+- **Nothing lost.** Labels save in the browser as you work and are offered back when the file is opened again.
+
+![Labelling roofs and a lawn with Smart select, a roof with Polygon and a car park with the brush](docs/images/labelling.gif)
+
+| Smart select | Polygon | Brush |
+|---|---|---|
+| ![A lawn previewed in the grass class after one click](docs/images/smart-select.jpg) | ![A roof outlined by four corners](docs/images/polygon.jpg) | ![A car park painted as paved](docs/images/brush.jpg) |
+| One click previews a region in the selected class | Click the corners, press Enter | Paint or erase at any brush size |
 
 ## Set up
 1. **Install Node.js 22.12 or later** (it includes npm). Get the LTS installer from https://nodejs.org, or:
@@ -42,3 +60,12 @@ The e2e suite runs in CI (GitHub Actions, `.github/workflows/ci.yml`) on every P
 Smart select runs SAM 2.1 Hiera Tiny (Meta, Apache-2.0; its licence is in `public/models/sam2.1-hiera-tiny/LICENSE`) with onnxruntime-web (Microsoft, MIT). Its 78 MB of weights come from Hugging Face the first time Smart select is chosen, after a confirm, and stay in the browser's cache (ADR 0035). The tests use a fake model.
 `shelf/` holds shelved code that the app doesn't use and `npm run check` doesn't see (ADR 0017; see `shelf/README.md`).
 Layout and rules: see `CLAUDE.md`. Features are specified in `docs/specs/` and decisions in `docs/adr/`.
+
+## How it was built
+Every feature starts as a one-page spec and every design choice as a short decision record (67 specs and 37 ADRs in `docs/`), then goes through separate implement, test and review steps before CI. The pure logic in `src/core/` (projections, label store, undo, fills, masks) has no DOM and is unit-tested; the browser behaviour is covered by Playwright tests.
+
+## Picture credits
+The pictures show aerial imagery of Melbourne, Australia by the City of Melbourne (open data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) with land-cover labels from OpenEarthMap (Xia et al., WACV 2023; [Zenodo 7223446](https://zenodo.org/records/7223446)), as four adjoining tiles of that dataset joined, cropped and overlaid by the app. In the animation and the three small pictures only the road and tree labels were imported; the rest was labelled in the app.
+
+## Licence
+Copyright (c) 2026 Gage Wrye. The code is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md): research, teaching, personal and other noncommercial use is permitted, including by universities, public research organisations, charities and government bodies. Commercial use needs a separate licence from the author. The SAM model files and the pictures keep their own licences, given above.

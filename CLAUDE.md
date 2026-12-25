@@ -19,6 +19,7 @@ shelf/    AlphaEarth and training code, unused and outside npm run check (spec 0
 docs/
   specs/  one per feature, NNN-name.md
   adr/    one per decision, NNNN-name.md
+  images/ the README's pictures
 ```
 
 ## Workflow
